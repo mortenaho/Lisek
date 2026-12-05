@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
 import type {
   CollectionModel,
@@ -143,7 +144,7 @@ function syncFromTab(tab: RequestTab) {
   }
 }
 
-export const useAppStore = create<AppState>((set, get) => ({
+export const useAppStore = create<AppState>()(persist((set, get) => ({
   themeMode: 'light',
   collections: [],
   requests: [],
@@ -629,5 +630,28 @@ export const useAppStore = create<AppState>((set, get) => ({
     } catch {
       set({ mockServerRunning: false, mockServerPort: 0 })
     }
+  }
+}), {
+  name: 'lisek-request-session',
+  version: 1,
+  partialize: (state) => ({
+    requestTabs: state.requestTabs.map((tab) => ({
+      ...tab,
+      request: tab.tabId === state.activeTabId && state.activeRequest
+        ? state.activeRequest : tab.request,
+      response: null,
+      testResults: [],
+      scriptLogs: []
+    })),
+    activeTabId: state.activeTabId
+  }),
+  merge: (persisted, current) => {
+    const session = persisted as Partial<AppState> | undefined
+    if (!Array.isArray(session?.requestTabs)) return current
+    const tabs = session.requestTabs.filter((tab) =>
+      tab && typeof tab.tabId === 'string' && tab.request && typeof tab.request === 'object'
+    ).map((tab) => ({ ...tab, response: null, testResults: [], scriptLogs: [] }))
+    const active = tabs.find((tab) => tab.tabId === session.activeTabId) ?? tabs[0]
+    return { ...current, requestTabs: tabs, ...(active ? syncFromTab(active) : {}) }
   }
 }))

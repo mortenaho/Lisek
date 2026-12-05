@@ -158,6 +158,18 @@ const RequestUrlBar = memo(function RequestUrlBar({
   const grpcTarget = useRequestField('grpcTarget')
 
   const patchUrl = useCallback((next: string) => patch({ url: next }), [patch])
+  const [curlError, setCurlError] = useState('')
+  const handleUrlPaste = useCallback((event: React.ClipboardEvent) => {
+    const text = event.clipboardData.getData('text').trim()
+    if (!/^curl(?:\s|$)/i.test(text)) return
+    event.preventDefault()
+    void window.lisek.import.parseCurl(text).then((parsed) => {
+      const { name: _name, ...fields } = parsed
+      patch({ ...fields, params: [] })
+      setCurlError('')
+    }).catch((error) => setCurlError(String(error)))
+  }, [patch])
+
 
   const handleUrlFieldKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -185,6 +197,9 @@ const RequestUrlBar = memo(function RequestUrlBar({
         flexWrap: 'nowrap'
       }}
     >
+      <Snackbar open={!!curlError} autoHideDuration={6000} onClose={() => setCurlError('')}>
+        <Alert severity="error" onClose={() => setCurlError('')}>{curlError}</Alert>
+      </Snackbar>
       <Select
         size="small"
         value={protocol}
@@ -224,6 +239,7 @@ const RequestUrlBar = memo(function RequestUrlBar({
             syncKey={requestId}
             value={url}
             onChange={patchUrl}
+            onPaste={handleUrlPaste}
             onEnter={onSend}
             placeholder="https://api.example.com or {{baseUrl}}/path"
             collectionVariables={collectionVariables}

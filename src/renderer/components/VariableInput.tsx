@@ -37,6 +37,7 @@ interface Props {
   /** Reset local text when the owning request/editor changes. */
   syncKey?: string
   /** Called when Enter is pressed and autocomplete is not active. */
+  onPaste?: React.ClipboardEventHandler
   onEnter?: () => void
 }
 
@@ -134,7 +135,8 @@ function VariableInput({
   collectionVariables = [],
   fullWidth = true,
   syncKey,
-  onEnter
+  onEnter,
+  onPaste
 }: Props) {
   const theme = useTheme()
   const focusedRef = useRef(false)
@@ -152,7 +154,7 @@ function VariableInput({
   const loadEnvironments = useAppStore((s) => s.loadEnvironments)
 
   useEffect(() => {
-    if (!focusedRef.current) setText(value)
+    setText(value)
   }, [value])
 
   useEffect(() => {
@@ -356,6 +358,7 @@ function VariableInput({
         </Box>
 
         <InputBase
+          onPaste={onPaste}
           inputRef={inputRef}
           fullWidth
           value={text}

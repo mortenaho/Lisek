@@ -38,6 +38,7 @@ const lisek: LisekAPI = {
     insomnia: (filePath) => ipcRenderer.invoke('import:insomnia', filePath),
     insomniaFromUrl: (url) => ipcRenderer.invoke('import:insomniaUrl', url),
     har: (filePath, collectionId) => ipcRenderer.invoke('import:har', filePath, collectionId),
+    parseCurl: (text) => ipcRenderer.invoke('import:parseCurl', text),
     curl: (curlString, collectionId?) => ipcRenderer.invoke('import:curl', curlString, collectionId),
     bruno: (folderPath, collectionId?) => ipcRenderer.invoke('import:bruno', folderPath, collectionId)
   },

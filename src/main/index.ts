@@ -104,13 +104,31 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      backgroundThrottling: false
     }
   })
 
   mainWindow.on('ready-to-show', () => {
     if (icon) mainWindow?.setIcon(icon)
     mainWindow?.show()
+  })
+
+  const window = mainWindow
+  let recovering = false
+  const recoverRenderer = () => {
+    if (recovering || window.isDestroyed() || window.webContents.isDestroyed()) return
+    recovering = true
+    window.webContents.reload()
+  }
+  window.webContents.on('render-process-gone', (_event, details) => {
+    console.error('Renderer process exited:', details.reason)
+    if (details.reason !== 'clean-exit') recoverRenderer()
+  })
+  window.on('unresponsive', recoverRenderer)
+  window.webContents.on('did-finish-load', () => { recovering = false })
+  window.on('restore', () => {
+    if (!window.webContents.isDestroyed()) window.webContents.invalidate()
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {

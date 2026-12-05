@@ -367,6 +367,7 @@ export interface LisekAPI {
     insomnia: (filePath: string) => Promise<{ collectionId: string; count: number }>
     insomniaFromUrl: (url: string) => Promise<{ collectionId: string; count: number }>
     har: (filePath: string, collectionId?: string | null) => Promise<{ collectionId: string; count: number }>
+    parseCurl: (text: string) => Promise<Partial<RequestModel>>
     curl: (curlString: string, collectionId?: string | null) => Promise<RequestModel>
     bruno: (folderPath: string, collectionId?: string | null) => Promise<{ collectionId: string; count: number }>
   }

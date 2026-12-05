@@ -265,6 +265,11 @@ export function registerIpcHandlers(getMainWindow: () => BrowserWindow | null) {
   ipcMain.handle('import:insomnia', (_, filePath) => importInsomnia(filePath))
   ipcMain.handle('import:insomniaUrl', (_, url) => importInsomniaFromUrl(url))
   ipcMain.handle('import:har', (_, filePath, collectionId?) => importHar(filePath, collectionId ?? null))
+  ipcMain.handle('import:parseCurl', (_, text: string) => {
+    const parsed = parseCurl(text)
+    if (!parsed.url) throw new Error('No URL found in cURL command')
+    return parsed
+  })
   ipcMain.handle('import:curl', (_, curlString, collectionId?) => {
     const parsed = parseCurl(curlString)
     return saveRequest({ ...createEmptyRequest(collectionId ?? null), ...parsed })
